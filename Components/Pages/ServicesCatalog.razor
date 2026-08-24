@@ -1,0 +1,61 @@
+@page "/services-catalog"
+@rendermode InteractiveServer
+
+<PageTitle>GarageFlow — Serviços</PageTitle>
+
+<div class="gf-page-header">
+    <div>
+        <h1 class="gf-page-title">Catálogo de Serviços</h1>
+        <p class="gf-page-subtitle">Serviços oferecidos pela oficina</p>
+    </div>
+</div>
+
+<div class="gf-services-grid">
+    @foreach (var service in GetCatalogServices())
+    {
+        <div class="gf-service-card">
+            <div class="gf-service-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">@service.Icon</svg>
+            </div>
+            <div class="gf-service-card-info">
+                <h3>@service.Name</h3>
+                <p>@service.Description</p>
+            </div>
+            <div class="gf-service-card-meta">
+                <div class="gf-service-card-duration">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+                    @service.Duration min
+                </div>
+                <div class="gf-service-card-price">
+                    R$ @service.Price.ToString("N2")
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<CatalogService> GetCatalogServices()
+    {
+        return new List<CatalogService>
+        {
+            new() { Name = "Troca de óleo", Description = "Troca completa de óleo do motor", Duration = 30, Price = 180, Icon = "<path d='M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z'/>" },
+            new() { Name = "Alinhamento", Description = "Alinhamento de direção completo", Duration = 45, Price = 120, Icon = "<circle cx='12' cy='12' r='10'/><line x1='2' y1='12' x2='22' y2='12'/><path d='M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z'/>" },
+            new() { Name = "Balanceamento", Description = "Balanceamento de rodas", Duration = 40, Price = 90, Icon = "<circle cx='12' cy='12' r='10'/><circle cx='12' cy='12' r='4'/>" },
+            new() { Name = "Revisão preventiva", Description = "Revisão completa do veículo", Duration = 90, Price = 350, Icon = "<path d='M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z'/><path d='M5 17h14'/>" },
+            new() { Name = "Diagnóstico eletrônico", Description = "Leitura de códigos e diagnóstico completo", Duration = 60, Price = 180, Icon = "<rect x='2' y='3' width='20' height='14' rx='2'/><line x1='8' y1='21' x2='16' y2='21'/><line x1='12' y1='17' x2='12' y2='21'/>" },
+            new() { Name = "Freios", Description = "Manutenção completa do sistema de freios", Duration = 120, Price = 250, Icon = "<circle cx='12' cy='12' r='10'/><circle cx='12' cy='12' r='4'/><line x1='12' y1='2' x2='12' y2='6'/><line x1='12' y1='18' x2='12' y2='22'/><line x1='2' y1='12' x2='6' y2='12'/><line x1='18' y1='12' x2='22' y2='12'/>" },
+            new() { Name = "Suspensão", Description = "Manutenção do sistema de suspensão", Duration = 120, Price = 300, Icon = "<path d='M2 20h20M4 20v-4l4-8h8l4 8v4'/>" },
+            new() { Name = "Troca de pastilhas", Description = "Troca de pastilhas de freio", Duration = 60, Price = 140, Icon = "<rect x='3' y='3' width='18' height='18' rx='2'/><line x1='3' y1='12' x2='21' y2='12'/>" }
+        };
+    }
+
+    private class CatalogService
+    {
+        public string Name { get; set; } = "";
+        public string Description { get; set; } = "";
+        public int Duration { get; set; }
+        public decimal Price { get; set; }
+        public string Icon { get; set; } = "";
+    }
+}

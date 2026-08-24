@@ -1,0 +1,60 @@
+@page "/team"
+@rendermode InteractiveServer
+@inject WorkshopService Workshop
+
+<PageTitle>GarageFlow — Equipe</PageTitle>
+
+<div class="gf-page-header">
+    <div>
+        <h1 class="gf-page-title">Equipe</h1>
+        <p class="gf-page-subtitle">Carga operacional da equipe</p>
+    </div>
+</div>
+
+<div class="gf-team-grid">
+    @foreach (var employee in Workshop.GetEmployees())
+    {
+        <div class="gf-team-card @(employee.IsAvailable ? "" : "gf-team-busy")">
+            <div class="gf-team-avatar">
+                @employee.Name.Split(' ').First().Substring(0, 1)@employee.Name.Split(' ').Last().Substring(0, 1)
+            </div>
+            <div class="gf-team-info">
+                <h3>@employee.Name</h3>
+                <p class="gf-team-role">@employee.Role</p>
+            </div>
+            <div class="gf-team-status">
+                @if (employee.IsAvailable && employee.AssignedBoxId == null)
+                {
+                    <span class="gf-badge gf-badge-success">Disponível</span>
+                }
+                else if (employee.AssignedBoxId != null)
+                {
+                    <div class="gf-team-assignment">
+                        <span class="gf-team-box">@GetAssignedBox(employee)</span>
+                        <span class="gf-team-vehicle">@GetAssignedVehicle(employee)</span>
+                        <span class="gf-team-vehicle-status gf-badge gf-badge-amber">Em Serviço</span>
+                    </div>
+                }
+                else
+                {
+                    <span class="gf-badge gf-badge-gray">Indisponível</span>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string GetAssignedBox(Employee employee)
+    {
+        var box = Workshop.GetBoxes().FirstOrDefault(b => b.EmployeeId == employee.Id);
+        return box?.Name ?? "—";
+    }
+
+    private string GetAssignedVehicle(Employee employee)
+    {
+        var box = Workshop.GetBoxes().FirstOrDefault(b => b.EmployeeId == employee.Id);
+        if (box?.Vehicle == null) return "";
+        return $"{box.Vehicle.Brand} {box.Vehicle.Model}";
+    }
+}

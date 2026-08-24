@@ -1,0 +1,121 @@
+@page "/boxes"
+@rendermode InteractiveServer
+@inject WorkshopService Workshop
+
+<PageTitle>GarageFlow — Oficina</PageTitle>
+
+<div class="gf-page-header">
+    <div>
+        <h1 class="gf-page-title">Mapa da Oficina</h1>
+        <p class="gf-page-subtitle">Visualização dos boxes de trabalho</p>
+    </div>
+</div>
+
+<div class="gf-workshop-floor">
+    <div class="gf-floor-layout">
+        @foreach (var box in Workshop.GetBoxes())
+        {
+            <div class="gf-box @(box.Status == WorkshopBoxStatus.Ocupado ? "gf-box-occupied" : box.Status == WorkshopBoxStatus.Manutencao ? "gf-box-maintenance" : "gf-box-free")">
+                <div class="gf-box-top-accent @(box.Status == WorkshopBoxStatus.Ocupado ? "gf-accent-active" : box.Status == WorkshopBoxStatus.Manutencao ? "gf-accent-maintenance" : "gf-accent-free")"></div>
+                <div class="gf-box-header">
+                    <span class="gf-box-name">@box.Name</span>
+                    @if (box.Status == WorkshopBoxStatus.Ocupado)
+                    {
+                        <span class="gf-box-status gf-status-active">EM USO</span>
+                    }
+                    else if (box.Status == WorkshopBoxStatus.Manutencao)
+                    {
+                        <span class="gf-box-status gf-status-maintenance">MANUTENÇÃO</span>
+                    }
+                    else
+                    {
+                        <span class="gf-box-status gf-status-free">LIVRE</span>
+                    }
+                </div>
+
+                @if (box.Status == WorkshopBoxStatus.Ocupado && box.Vehicle != null)
+                {
+                    <div class="gf-box-vehicle">
+                        <VehicleVisual Size="Small" />
+                        <div class="gf-box-vehicle-info">
+                            <span class="gf-box-vehicle-name">@box.Vehicle.Brand @box.Vehicle.Model</span>
+                            <div class="gf-plate gf-plate-sm">
+                                <span class="gf-plate-country">BRASIL</span>
+                                <span class="gf-plate-code">@box.Vehicle.LicensePlate</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (box.Employee != null)
+                    {
+                        <div class="gf-box-mechanic">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <span>@box.Employee.Name</span>
+                        </div>
+                    }
+
+                    <div class="gf-box-progress">
+                        <div class="gf-progress-bar">
+                            <div class="gf-progress-fill" style="width: @GetBoxProgress(box)"></div>
+                        </div>
+                        <span class="gf-progress-text">@GetBoxProgressText(box)</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="gf-box-empty">
+                        <div class="gf-box-empty-silhouette">
+                            <svg viewBox="0 0 100 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M15 40 L20 28 L28 22 L42 18 L72 18 L85 22 L92 28 L95 40" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.2"/>
+                                <circle cx="28" cy="40" r="5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.2"/>
+                                <circle cx="78" cy="40" r="5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.2"/>
+                            </svg>
+                        </div>
+                        <span class="gf-box-empty-text">@(box.Status == WorkshopBoxStatus.Manutencao ? "Em manutenção" : "Aguardando veículo")</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="gf-floor-legend">
+        <div class="gf-legend-item">
+            <span class="gf-legend-dot gf-dot-free"></span>
+            <span>Livre</span>
+        </div>
+        <div class="gf-legend-item">
+            <span class="gf-legend-dot gf-dot-occupied"></span>
+            <span>Ocupado</span>
+        </div>
+        <div class="gf-legend-item">
+            <span class="gf-legend-dot gf-dot-maintenance"></span>
+            <span>Manutenção</span>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetBoxProgress(WorkshopBox box)
+    {
+        if (box.Vehicle == null) return "0%";
+        var order = Workshop.GetWorkOrders().FirstOrDefault(wo => wo.VehicleId == box.VehicleId && wo.Status != WorkOrderStatus.Entregue);
+        if (order == null) return "0%";
+
+        var completed = order.Services.Count(s => s.Status == ServiceItemStatus.Concluido);
+        var total = order.Services.Count(s => s.Status != ServiceItemStatus.Cancelado);
+        if (total == 0) return "30%";
+        return $"{(completed * 100 / total)}%";
+    }
+
+    private string GetBoxProgressText(WorkshopBox box)
+    {
+        if (box.Vehicle == null) return "";
+        var order = Workshop.GetWorkOrders().FirstOrDefault(wo => wo.VehicleId == box.VehicleId && wo.Status != WorkOrderStatus.Entregue);
+        if (order == null) return "";
+
+        var completed = order.Services.Count(s => s.Status == ServiceItemStatus.Concluido);
+        var total = order.Services.Count(s => s.Status != ServiceItemStatus.Cancelado);
+        if (total == 0) return "Iniciando...";
+        return $"{completed}/{total} serviços";
+    }
+}

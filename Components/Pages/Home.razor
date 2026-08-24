@@ -1,0 +1,165 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject WorkshopService Workshop
+
+<PageTitle>GarageFlow — Pátio</PageTitle>
+
+<div class="gf-page-header gf-yard-header">
+    <div class="gf-yard-header-left">
+        <h1 class="gf-page-title">Operação em tempo real</h1>
+        <p class="gf-page-subtitle">@DateTime.Now.ToString("dddd, dd 'de' MMMM 'de' yyyy — HH:mm")</p>
+    </div>
+    <div class="gf-yard-header-stats">
+        <div class="gf-yard-stat">
+            <span class="gf-yard-stat-value">@Workshop.GetBoxes().Count</span>
+            <span class="gf-yard-stat-label">Boxes</span>
+        </div>
+        <div class="gf-yard-stat">
+            <span class="gf-yard-stat-value">@GetActiveTechCount()</span>
+            <span class="gf-yard-stat-label">Técnicos</span>
+        </div>
+        <div class="gf-yard-stat">
+            <span class="gf-yard-stat-value">@GetTotalVehicles()</span>
+            <span class="gf-yard-stat-label">Veículos</span>
+        </div>
+    </div>
+</div>
+
+<div class="gf-operation-strip">
+    <div class="gf-strip-stage gf-strip-entrada">
+        <span class="gf-strip-count">@Workshop.GetVehicleCountByStatus(WorkOrderStatus.Entrada)</span>
+        <span class="gf-strip-label">Entrada</span>
+    </div>
+    <div class="gf-strip-divider"></div>
+    <div class="gf-strip-stage gf-strip-diagnostico">
+        <span class="gf-strip-count">@Workshop.GetVehicleCountByStatus(WorkOrderStatus.Diagnostico)</span>
+        <span class="gf-strip-label">Diagnóstico</span>
+    </div>
+    <div class="gf-strip-divider"></div>
+    <div class="gf-strip-stage gf-strip-aguardando">
+        <span class="gf-strip-count">@Workshop.GetVehicleCountByStatus(WorkOrderStatus.AguardandoAprovacao)</span>
+        <span class="gf-strip-label">Ag. Aprovação</span>
+    </div>
+    <div class="gf-strip-divider"></div>
+    <div class="gf-strip-stage gf-strip-servico">
+        <span class="gf-strip-count">@Workshop.GetVehicleCountByStatus(WorkOrderStatus.EmServico)</span>
+        <span class="gf-strip-label">Em Serviço</span>
+    </div>
+    <div class="gf-strip-divider"></div>
+    <div class="gf-strip-stage gf-strip-finalizacao">
+        <span class="gf-strip-count">@Workshop.GetVehicleCountByStatus(WorkOrderStatus.Finalizacao)</span>
+        <span class="gf-strip-label">Finalização</span>
+    </div>
+    <div class="gf-strip-divider"></div>
+    <div class="gf-strip-stage gf-strip-pronto">
+        <span class="gf-strip-count">@Workshop.GetVehicleCountByStatus(WorkOrderStatus.ProntoParaEntrega)</span>
+        <span class="gf-strip-label">Prontos</span>
+    </div>
+</div>
+
+<div class="gf-yard-flow">
+    @foreach (var status in GetFlowStatuses())
+    {
+        <div class="gf-flow-column">
+            <div class="gf-flow-header">
+                <span class="gf-flow-title">@GetStatusName(status)</span>
+                <span class="gf-flow-count">@Workshop.GetVehicleCountByStatus(status)</span>
+            </div>
+            <div class="gf-flow-cards">
+                @foreach (var wo in Workshop.GetWorkOrdersByStatus(status))
+                {
+                    <div class="gf-vehicle-card" @onclick="() => NavigateToOrder(wo.Id)">
+                        <div class="gf-vehicle-card-brand">
+                            <span class="gf-vehicle-brand-name">@wo.Vehicle?.Brand</span>
+                        </div>
+                        <VehicleVisual Size="Medium" />
+                        <div class="gf-vehicle-card-model">
+                            <span class="gf-vehicle-model-name">@wo.Vehicle?.Model @wo.Vehicle?.Version</span>
+                        </div>
+                        <div class="gf-vehicle-card-plate">
+                            <div class="gf-plate">
+                                <span class="gf-plate-country">BRASIL</span>
+                                <span class="gf-plate-code">@wo.Vehicle?.LicensePlate</span>
+                            </div>
+                        </div>
+                        <div class="gf-vehicle-card-service">
+                            @GetServiceSummary(wo)
+                        </div>
+                        <div class="gf-vehicle-card-footer">
+                            @if (wo.Status == WorkOrderStatus.EmServico)
+                            {
+                                <span class="gf-card-box">BOX 01</span>
+                                <span class="gf-card-mechanic">Rafael</span>
+                                <span class="gf-card-time">14:30</span>
+                            }
+                            else if (wo.Status == WorkOrderStatus.AguardandoAprovacao)
+                            {
+                                <span class="gf-card-badge gf-badge-warning">Aguardando</span>
+                            }
+                            else if (wo.Status == WorkOrderStatus.ProntoParaEntrega)
+                            {
+                                <span class="gf-card-badge gf-badge-success">Pronto</span>
+                            }
+                            else
+                            {
+                                <span class="gf-card-time">@wo.EntryDate.ToString("HH:mm")</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private int GetTotalVehicles()
+    {
+        return Workshop.GetWorkOrders().Count(wo =>
+            wo.Status != WorkOrderStatus.Entregue &&
+            wo.Status != WorkOrderStatus.ProntoParaEntrega);
+    }
+
+    private int GetActiveTechCount()
+    {
+        return Workshop.GetEmployees().Count(t => t.Role == "Mecânico" || t.Role == "Elétrica");
+    }
+
+    private List<WorkOrderStatus> GetFlowStatuses()
+    {
+        return new List<WorkOrderStatus>
+        {
+            WorkOrderStatus.Entrada,
+            WorkOrderStatus.Diagnostico,
+            WorkOrderStatus.AguardandoAprovacao,
+            WorkOrderStatus.EmServico,
+            WorkOrderStatus.Finalizacao,
+            WorkOrderStatus.ProntoParaEntrega
+        };
+    }
+
+    private string GetStatusName(WorkOrderStatus status) => status switch
+    {
+        WorkOrderStatus.Entrada => "ENTRADA",
+        WorkOrderStatus.Diagnostico => "DIAGNÓSTICO",
+        WorkOrderStatus.AguardandoAprovacao => "AG. APROVAÇÃO",
+        WorkOrderStatus.EmServico => "EM SERVIÇO",
+        WorkOrderStatus.Finalizacao => "FINALIZAÇÃO",
+        WorkOrderStatus.ProntoParaEntrega => "PRONTO",
+        _ => ""
+    };
+
+    private string GetServiceSummary(WorkOrder wo)
+    {
+        var services = wo.Services.Where(s => s.Status != ServiceItemStatus.Cancelado).ToList();
+        if (!services.Any()) return wo.CustomerComplaint ?? "Aguardando diagnóstico";
+        return string.Join(" + ", services.Take(2).Select(s => s.Name));
+    }
+
+    private void NavigateToOrder(int orderId)
+    {
+        Navigation.NavigateTo($"order/{orderId}");
+    }
+}

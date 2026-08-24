@@ -1,0 +1,239 @@
+@page "/orders"
+@rendermode InteractiveServer
+@inject WorkshopService Workshop
+
+<PageTitle>GarageFlow — Ordens de Serviço</PageTitle>
+
+<div class="gf-page-header">
+    <div>
+        <h1 class="gf-page-title">Ordens de Serviço</h1>
+        <p class="gf-page-subtitle">Gestão de todas as ordens de serviço</p>
+    </div>
+</div>
+
+<div class="gf-orders-filters">
+    <button class="gf-filter-btn @(activeFilter == null ? "active" : "")" @onclick="() => SetFilter(null)">Todas</button>
+    <button class="gf-filter-btn @(activeFilter == WorkOrderStatus.Entrada ? "active" : "")" @onclick="() => SetFilter(WorkOrderStatus.Entrada)">Entrada</button>
+    <button class="gf-filter-btn @(activeFilter == WorkOrderStatus.Diagnostico ? "active" : "")" @onclick="() => SetFilter(WorkOrderStatus.Diagnostico)">Diagnóstico</button>
+    <button class="gf-filter-btn @(activeFilter == WorkOrderStatus.AguardandoAprovacao ? "active" : "")" @onclick="() => SetFilter(WorkOrderStatus.AguardandoAprovacao)">Aguardando</button>
+    <button class="gf-filter-btn @(activeFilter == WorkOrderStatus.EmServico ? "active" : "")" @onclick="() => SetFilter(WorkOrderStatus.EmServico)">Em Serviço</button>
+    <button class="gf-filter-btn @(activeFilter == WorkOrderStatus.ProntoParaEntrega ? "active" : "")" @onclick="() => SetFilter(WorkOrderStatus.ProntoParaEntrega)">Pronto</button>
+</div>
+
+<div class="gf-orders-list">
+    @foreach (var order in GetFilteredOrders())
+    {
+        <div class="gf-order-card" @onclick="() => SelectOrder(order)">
+            <div class="gf-order-card-left">
+                <div class="gf-order-number">@order.OrderNumber</div>
+                <div class="gf-order-status">
+                    <span class="gf-status-badge gf-status-@GetStatusClass(order.Status)">@GetStatusName(order.Status)</span>
+                </div>
+            </div>
+            <div class="gf-order-card-center">
+                <div class="gf-order-vehicle">
+                    <span class="gf-order-vehicle-name">@order.Vehicle?.Brand @order.Vehicle?.Model @order.Vehicle?.Version</span>
+                    <div class="gf-plate gf-plate-sm">
+                        <span class="gf-plate-country">BRASIL</span>
+                        <span class="gf-plate-code">@order.Vehicle?.LicensePlate</span>
+                    </div>
+                </div>
+                <div class="gf-order-customer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    @order.Customer?.Name
+                </div>
+            </div>
+            <div class="gf-order-card-right">
+                <div class="gf-order-value">R$ @order.TotalCost.ToString("N2")</div>
+                <div class="gf-order-date">@order.EntryDate.ToString("dd/MM HH:mm")</div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (selectedOrder != null)
+{
+    <div class="gf-drawer-overlay" @onclick="CloseDrawer"></div>
+    <div class="gf-drawer">
+        <div class="gf-drawer-header">
+            <h2>@selectedOrder.OrderNumber</h2>
+            <button class="gf-drawer-close" @onclick="CloseDrawer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="gf-drawer-body">
+            <div class="gf-drawer-vehicle">
+                <div class="gf-drawer-vehicle-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 17h14M5 17a2 2 0 01-2-2V9a2 2 0 012-2h1l2-3h8l2 3h1a2 2 0 012 2v6a2 2 0 01-2 2M5 17l-1 4h1m14-4l1 4h-1"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>
+                </div>
+                <div>
+                    <div class="gf-drawer-vehicle-name">@selectedOrder.Vehicle?.Brand @selectedOrder.Vehicle?.Model @selectedOrder.Vehicle?.Version</div>
+                    <div class="gf-drawer-vehicle-details">@selectedOrder.Vehicle?.Year · @selectedOrder.Vehicle?.Color · 
+                        <div class="gf-plate gf-plate-xs">
+                            <span class="gf-plate-country">BRASIL</span>
+                            <span class="gf-plate-code">@selectedOrder.Vehicle?.LicensePlate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gf-drawer-section">
+                <h3>Timeline</h3>
+                <div class="gf-timeline">
+                    @foreach (var evt in selectedOrder.Timeline.OrderByDescending(t => t.Timestamp))
+                    {
+                        <div class="gf-timeline-item">
+                            <div class="gf-timeline-time">@evt.Timestamp.ToString("HH:mm")</div>
+                            <div class="gf-timeline-dot"></div>
+                            <div class="gf-timeline-content">
+                                <span class="gf-timeline-title">@evt.Title</span>
+                                @if (!string.IsNullOrEmpty(evt.Description))
+                                {
+                                    <span class="gf-timeline-desc">@evt.Description</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="gf-drawer-section">
+                <h3>Serviços</h3>
+                <div class="gf-services-list">
+                    @foreach (var service in selectedOrder.Services.Where(s => s.Status != ServiceItemStatus.Cancelado))
+                    {
+                        <div class="gf-service-item">
+                            <div class="gf-service-info">
+                                <span class="gf-service-name">@service.Name</span>
+                                <span class="gf-service-price">R$ @service.Price.ToString("N2")</span>
+                            </div>
+                            <span class="gf-service-status gf-svc-@GetServiceStatusClass(service.Status)">@GetServiceStatusName(service.Status)</span>
+                        </div>
+                    }
+                </div>
+                <div class="gf-services-total">
+                    <span>TOTAL</span>
+                    <span class="gf-total-value">R$ @selectedOrder.TotalCost.ToString("N2")</span>
+                </div>
+            </div>
+
+            @if (selectedOrder.Status == WorkOrderStatus.AguardandoAprovacao)
+            {
+                <div class="gf-drawer-actions">
+                    <button class="gf-btn gf-btn-success" @onclick="ApproveService">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>
+                        Aprovar
+                    </button>
+                    <button class="gf-btn gf-btn-danger" @onclick="RejectService">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        Recusar
+                    </button>
+                </div>
+            }
+
+            @if (selectedOrder.Status == WorkOrderStatus.ProntoParaEntrega)
+            {
+                <div class="gf-drawer-actions">
+                    <button class="gf-btn gf-btn-primary" @onclick="RegisterPayment">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                        Registrar Pagamento
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private WorkOrderStatus? activeFilter;
+    private WorkOrder? selectedOrder;
+
+    private List<WorkOrder> GetFilteredOrders()
+    {
+        var orders = Workshop.GetWorkOrders();
+        if (activeFilter.HasValue)
+            orders = orders.Where(wo => wo.Status == activeFilter.Value).ToList();
+        return orders.OrderByDescending(wo => wo.EntryDate).ToList();
+    }
+
+    private void SetFilter(WorkOrderStatus? status)
+    {
+        activeFilter = status;
+    }
+
+    private void SelectOrder(WorkOrder order)
+    {
+        selectedOrder = order;
+    }
+
+    private void CloseDrawer()
+    {
+        selectedOrder = null;
+    }
+
+    private void ApproveService()
+    {
+        if (selectedOrder == null) return;
+        Workshop.ApproveService(selectedOrder.Id);
+        selectedOrder = Workshop.GetWorkOrder(selectedOrder.Id);
+        StateHasChanged();
+    }
+
+    private void RejectService()
+    {
+        if (selectedOrder == null) return;
+        Workshop.RejectService(selectedOrder.Id);
+        selectedOrder = Workshop.GetWorkOrder(selectedOrder.Id);
+        StateHasChanged();
+    }
+
+    private void RegisterPayment()
+    {
+        if (selectedOrder == null) return;
+        Workshop.RegisterPayment(selectedOrder.Id, PaymentMethod.Pix);
+        selectedOrder = Workshop.GetWorkOrder(selectedOrder.Id);
+        StateHasChanged();
+    }
+
+    private string GetStatusName(WorkOrderStatus status) => status switch
+    {
+        WorkOrderStatus.Entrada => "Entrada",
+        WorkOrderStatus.Inspecao => "Inspeção",
+        WorkOrderStatus.Diagnostico => "Diagnóstico",
+        WorkOrderStatus.AguardandoAprovacao => "Aguardando",
+        WorkOrderStatus.EmServico => "Em Serviço",
+        WorkOrderStatus.Finalizacao => "Finalização",
+        WorkOrderStatus.ProntoParaEntrega => "Pronto",
+        WorkOrderStatus.Entregue => "Entregue",
+        _ => ""
+    };
+
+    private string GetStatusClass(WorkOrderStatus status) => status switch
+    {
+        WorkOrderStatus.Entrada => "entrada",
+        WorkOrderStatus.Diagnostico => "diagnostico",
+        WorkOrderStatus.AguardandoAprovacao => "aguardando",
+        WorkOrderStatus.EmServico => "servico",
+        WorkOrderStatus.Finalizacao => "finalizacao",
+        WorkOrderStatus.ProntoParaEntrega => "pronto",
+        WorkOrderStatus.Entregue => "entregue",
+        _ => ""
+    };
+
+    private string GetServiceStatusName(ServiceItemStatus status) => status switch
+    {
+        ServiceItemStatus.Pendente => "Pendente",
+        ServiceItemStatus.EmAndamento => "Em andamento",
+        ServiceItemStatus.Concluido => "Concluído",
+        ServiceItemStatus.Cancelado => "Cancelado",
+        _ => ""
+    };
+
+    private string GetServiceStatusClass(ServiceItemStatus status) => status switch
+    {
+        ServiceItemStatus.Pendente => "pending",
+        ServiceItemStatus.EmAndamento => "active",
+        ServiceItemStatus.Concluido => "done",
+        _ => ""
+    };
+}

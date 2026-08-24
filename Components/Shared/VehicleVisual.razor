@@ -1,0 +1,24 @@
+@namespace GarageFlow.Components.Shared
+
+<div class="gf-vehicle-stage gf-vehicle-stage-@(Size.ToLower())">
+    <img src="/assets/vehicles/carro.png" alt="Veículo" width="@GetWidth()" height="@GetHeight()" loading="@Loading" />
+</div>
+
+@code {
+    [Parameter] public string Size { get; set; } = "Medium";
+    [Parameter] public string Loading { get; set; } = "lazy";
+
+    private int GetWidth() => Size.ToLower() switch
+    {
+        "small" => 120,
+        "large" => 480,
+        _ => 260
+    };
+
+    private int GetHeight() => Size.ToLower() switch
+    {
+        "small" => 60,
+        "large" => 240,
+        _ => 130
+    };
+}

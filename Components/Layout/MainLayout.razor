@@ -1,0 +1,115 @@
+﻿@inherits LayoutComponentBase
+
+<div class="gf-app">
+    <aside class="gf-rail">
+        <div class="gf-rail-logo">
+            <div class="gf-rail-logo-icon">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="8" fill="#FF6B1A"/>
+                    <path d="M8 22L16 10L24 22" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M11 19L16 11L21 19" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+                    <line x1="8" y1="24" x2="24" y2="24" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <span class="gf-rail-logo-text">GARAGEFLOW</span>
+        </div>
+
+        <div class="gf-rail-category">
+            <span class="gf-rail-category-label">OPERAÇÃO</span>
+        </div>
+        <nav class="gf-rail-nav">
+            <NavLink class="gf-rail-item" href="" Match="NavLinkMatch.All">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                <span>Pátio</span>
+            </NavLink>
+            <NavLink class="gf-rail-item" href="boxes">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 6V4a2 2 0 012-2h8a2 2 0 012 2v2"/></svg>
+                <span>Boxes</span>
+            </NavLink>
+            <NavLink class="gf-rail-item" href="orders">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Ordens</span>
+            </NavLink>
+            <NavLink class="gf-rail-item" href="schedule">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Agenda</span>
+            </NavLink>
+        </nav>
+
+        <div class="gf-rail-category">
+            <span class="gf-rail-category-label">GESTÃO</span>
+        </div>
+        <nav class="gf-rail-nav">
+            <NavLink class="gf-rail-item" href="customers">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Clientes</span>
+            </NavLink>
+            <NavLink class="gf-rail-item" href="vehicles">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M5 17a2 2 0 01-2-2V9a2 2 0 012-2h1l2-3h8l2 3h1a2 2 0 012 2v6a2 2 0 01-2 2M5 17l-1 4h1m14-4l1 4h-1"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>
+                <span>Veículos</span>
+            </NavLink>
+            <NavLink class="gf-rail-item" href="inventory">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                <span>Estoque</span>
+            </NavLink>
+            <NavLink class="gf-rail-item" href="financial">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                <span>Financeiro</span>
+            </NavLink>
+        </nav>
+
+        <div class="gf-rail-bottom">
+            <div class="gf-rail-category">
+                <span class="gf-rail-category-label">EQUIPE</span>
+            </div>
+            <NavLink class="gf-rail-item" href="team">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                <span>Equipe</span>
+            </NavLink>
+            <NavLink class="gf-rail-item" href="services-catalog">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                <span>Serviços</span>
+            </NavLink>
+        </div>
+    </aside>
+
+    <div class="gf-main">
+        <header class="gf-topbar">
+            <div class="gf-topbar-left">
+                <button class="gf-menu-toggle" onclick="document.querySelector('.gf-rail').classList.toggle('gf-rail-expanded')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="gf-topbar-brand">
+                    <span class="gf-brand-name">GARAGEFLOW</span>
+                    <span class="gf-brand-tag">Command Center</span>
+                </div>
+            </div>
+            <div class="gf-topbar-center">
+                <div class="gf-search-global">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" placeholder="Buscar placa, cliente, veículo ou OS..." />
+                </div>
+            </div>
+            <div class="gf-topbar-right">
+                <div class="gf-topbar-status">
+                    <span class="gf-status-dot"></span>
+                    <span>OPERAÇÃO ONLINE</span>
+                </div>
+                <a class="gf-topbar-btn gf-btn-primary" href="new-entry">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Nova Entrada
+                </a>
+            </div>
+        </header>
+
+        <main class="gf-content">
+            @Body
+        </main>
+    </div>
+</div>
+
+<div id="blazor-error-ui">
+    Ocorreu um erro não tratado.
+    <a href="" class="reload">Recarregar</a>
+    <a class="dismiss">X</a>
+</div>

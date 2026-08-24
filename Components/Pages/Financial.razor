@@ -1,0 +1,84 @@
+@page "/financial"
+@rendermode InteractiveServer
+@inject WorkshopService Workshop
+
+<PageTitle>GarageFlow — Financeiro</PageTitle>
+
+<div class="gf-page-header">
+    <div>
+        <h1 class="gf-page-title">Financeiro</h1>
+        <p class="gf-page-subtitle">Visão geral financeira da oficina</p>
+    </div>
+</div>
+
+<div class="gf-financial-cards">
+    <div class="gf-financial-card gf-fc-revenue">
+        <div class="gf-fc-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        </div>
+        <div class="gf-fc-info">
+            <span class="gf-fc-label">Faturamento Hoje</span>
+            <span class="gf-fc-value">R$ @Workshop.GetTodayRevenue().ToString("N2")</span>
+        </div>
+    </div>
+    <div class="gf-financial-card gf-fc-open">
+        <div class="gf-fc-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+        </div>
+        <div class="gf-fc-info">
+            <span class="gf-fc-label">OS Abertas</span>
+            <span class="gf-fc-value">R$ @Workshop.GetOpenOrdersValue().ToString("N2")</span>
+        </div>
+    </div>
+    <div class="gf-financial-card gf-fc-receivable">
+        <div class="gf-fc-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+        </div>
+        <div class="gf-fc-info">
+            <span class="gf-fc-label">A Receber</span>
+            <span class="gf-fc-value">R$ @Workshop.GetPendingReceivable().ToString("N2")</span>
+        </div>
+    </div>
+    <div class="gf-financial-card gf-fc-ticket">
+        <div class="gf-fc-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="gf-fc-info">
+            <span class="gf-fc-label">Ticket Médio</span>
+            <span class="gf-fc-value">R$ @Workshop.GetAverageTicket().ToString("N2")</span>
+        </div>
+    </div>
+</div>
+
+<div class="gf-financial-breakdown">
+    <h3>Composição da Receita</h3>
+    <div class="gf-breakdown-bars">
+        <div class="gf-breakdown-item">
+            <div class="gf-breakdown-header">
+                <span>Serviços</span>
+                <span>R$ 18.400</span>
+            </div>
+            <div class="gf-breakdown-bar">
+                <div class="gf-breakdown-fill gf-bf-services" style="width: 46%"></div>
+            </div>
+        </div>
+        <div class="gf-breakdown-item">
+            <div class="gf-breakdown-header">
+                <span>Peças</span>
+                <span>R$ 12.250</span>
+            </div>
+            <div class="gf-breakdown-bar">
+                <div class="gf-breakdown-fill gf-bf-parts" style="width: 31%"></div>
+            </div>
+        </div>
+        <div class="gf-breakdown-item">
+            <div class="gf-breakdown-header">
+                <span>Mão de Obra</span>
+                <span>R$ 8.900</span>
+            </div>
+            <div class="gf-breakdown-bar">
+                <div class="gf-breakdown-fill gf-bf-labor" style="width: 23%"></div>
+            </div>
+        </div>
+    </div>
+</div>

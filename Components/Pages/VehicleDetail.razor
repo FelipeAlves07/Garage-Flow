@@ -1,0 +1,153 @@
+@page "/vehicle/{Id:int}"
+@rendermode InteractiveServer
+@inject WorkshopService Workshop
+@inject NavigationManager Navigation
+
+<PageTitle>GarageFlow — Veículo</PageTitle>
+
+@if (vehicle == null)
+{
+    <div class="gf-not-found">
+        <h2>Veículo não encontrado</h2>
+        <button class="gf-btn gf-btn-primary" @onclick="GoBack">Voltar</button>
+    </div>
+}
+else
+{
+    <div class="gf-page-header">
+        <div>
+            <div class="gf-breadcrumb">
+                <a href="vehicles" @onclick="GoBack">Veículos</a>
+                <span>/</span>
+                <span>@vehicle.Brand @vehicle.Model</span>
+            </div>
+            <h1 class="gf-page-title">@vehicle.Brand @vehicle.Model @vehicle.Version</h1>
+        </div>
+    </div>
+
+    <div class="gf-vehicle-detail">
+        <div class="gf-vehicle-hero-visual">
+            <div class="gf-vehicle-hero-illustration">
+                <VehicleVisual Size="Large" Loading="eager" />
+            </div>
+            <div class="gf-vehicle-hero-specs">
+                <div class="gf-hero-brand">@vehicle.Brand</div>
+                <div class="gf-hero-model">@vehicle.Model</div>
+                <div class="gf-hero-version">@vehicle.Version · @vehicle.Year</div>
+                <div class="gf-hero-plate">
+                    <div class="gf-plate gf-plate-lg">
+                        <span class="gf-plate-country">BRASIL</span>
+                        <span class="gf-plate-code">@vehicle.LicensePlate</span>
+                    </div>
+                </div>
+                <div class="gf-hero-details">
+                    <div class="gf-hero-detail">
+                        <span class="gf-hero-detail-label">COR</span>
+                        <span class="gf-hero-detail-value">@vehicle.Color</span>
+                    </div>
+                    <div class="gf-hero-detail">
+                        <span class="gf-hero-detail-label">KM</span>
+                        <span class="gf-hero-detail-value gf-km-display">@vehicle.Mileage.ToString("N0")</span>
+                    </div>
+                    <div class="gf-hero-detail">
+                        <span class="gf-hero-detail-label">COMBUSTÍVEL</span>
+                        <div class="gf-fuel-gauge">
+                            @for (int i = 0; i < 5; i++)
+                            {
+                                <span class="gf-fuel-dot @(i <= (int)vehicle.Fuel ? "gf-fuel-active" : "")"></span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="gf-vehicle-info-grid">
+            <div class="gf-info-card">
+                <span class="gf-info-label">Proprietário</span>
+                <span class="gf-info-value gf-info-link" @onclick="() => NavigateToCustomer(vehicle.CustomerId)">@vehicle.Customer?.Name</span>
+            </div>
+            <div class="gf-info-card">
+                <span class="gf-info-label">Próxima Revisão</span>
+                <span class="gf-info-value">@vehicle.NextServiceKmValue.ToString("N0") km</span>
+            </div>
+            <div class="gf-info-card">
+                <span class="gf-info-label">Status</span>
+                <span class="gf-info-value gf-info-status gf-vs-@vehicle.Status.ToString().ToLower()">@GetVehicleStatusName(vehicle.Status)</span>
+            </div>
+            <div class="gf-info-card">
+                <span class="gf-info-label">Categoria</span>
+                <span class="gf-info-value">@GetVehicleCategory(vehicle)</span>
+            </div>
+        </div>
+
+        <div class="gf-vehicle-section">
+            <h3>Histórico de Serviços</h3>
+            <div class="gf-history-list">
+                @foreach (var order in vehicle.WorkOrders.OrderByDescending(wo => wo.EntryDate))
+                {
+                    <div class="gf-history-item" @onclick="() => NavigateToOrder(order.Id)">
+                        <div class="gf-history-date">
+                            <span class="gf-history-day">@order.EntryDate.ToString("dd")</span>
+                            <span class="gf-history-month">@order.EntryDate.ToString("MMM").ToUpper()</span>
+                            <span class="gf-history-year">@order.EntryDate.ToString("yyyy")</span>
+                        </div>
+                        <div class="gf-history-info">
+                            <span class="gf-history-service">@string.Join(" + ", order.Services.Take(2).Select(s => s.Name))</span>
+                            <span class="gf-history-order">@order.OrderNumber</span>
+                        </div>
+                        <div class="gf-history-value">
+                            R$ @order.TotalCost.ToString("N2")
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Vehicle? vehicle;
+
+    protected override void OnInitialized()
+    {
+        vehicle = Workshop.GetVehicle(Id);
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("vehicles");
+    }
+
+    private void NavigateToCustomer(int customerId)
+    {
+        Navigation.NavigateTo("customers");
+    }
+
+    private void NavigateToOrder(int orderId)
+    {
+        Navigation.NavigateTo($"order/{orderId}");
+    }
+
+    private string GetVehicleCategory(Vehicle v)
+    {
+        var model = v.Model.ToLower().Trim();
+        if (model.Contains("suv") || model.Contains("compass") || model.Contains("t-cross") || model.Contains("creta") || model.Contains("pulse") || model.Contains("nivus"))
+            return "SUV";
+        if (model.Contains("hatch") || model.Contains("onix") || model.Contains("fox") || model.Contains("mobi") || model.Contains("argo"))
+            return "Hatch";
+        if (model.Contains("pickup") || model.Contains("hilux") || model.Contains("saveiro"))
+            return "Pickup";
+        return "Sedan";
+    }
+
+    private string GetVehicleStatusName(VehicleStatus status) => status switch
+    {
+        VehicleStatus.NoPatio => "No Pátio",
+        VehicleStatus.EmServico => "Em Serviço",
+        VehicleStatus.AguardandoPeca => "Aguardando Peça",
+        VehicleStatus.Pronto => "Pronto",
+        _ => ""
+    };
+}

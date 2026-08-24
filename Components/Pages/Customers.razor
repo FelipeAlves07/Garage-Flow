@@ -1,0 +1,128 @@
+@page "/customers"
+@rendermode InteractiveServer
+@inject WorkshopService Workshop
+@inject NavigationManager Navigation
+
+<PageTitle>GarageFlow — Clientes</PageTitle>
+
+<div class="gf-page-header">
+    <div>
+        <h1 class="gf-page-title">Clientes</h1>
+        <p class="gf-page-subtitle">Diretório de clientes da oficina</p>
+    </div>
+</div>
+
+<div class="gf-search-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" placeholder="Buscar cliente..." @bind="searchQuery" @bind:event="oninput" />
+</div>
+
+<div class="gf-customers-grid">
+    @foreach (var customer in GetFilteredCustomers())
+    {
+        <div class="gf-customer-card" @onclick="() => SelectCustomer(customer)">
+            <div class="gf-customer-avatar">
+                @customer.Name.Split(' ').First().Substring(0, 1)@customer.Name.Split(' ').Last().Substring(0, 1)
+            </div>
+            <div class="gf-customer-info">
+                <h3>@customer.Name</h3>
+                <p class="gf-customer-phone">@customer.Phone</p>
+            </div>
+            <div class="gf-customer-stats">
+                <div class="gf-customer-stat">
+                    <span class="gf-customer-stat-value">@customer.Vehicles.Count</span>
+                    <span class="gf-customer-stat-label">@(customer.Vehicles.Count == 1 ? "veículo" : "veículos")</span>
+                </div>
+                <div class="gf-customer-stat">
+                    <span class="gf-customer-stat-value">@customer.LastVisit.ToString("dd MMM")</span>
+                    <span class="gf-customer-stat-label">última visita</span>
+                </div>
+                <div class="gf-customer-stat">
+                    <span class="gf-customer-stat-value">R$ @customer.TotalSpent.ToString("N0")</span>
+                    <span class="gf-customer-stat-label">histórico</span>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (selectedCustomer != null)
+{
+    <div class="gf-drawer-overlay" @onclick="CloseDrawer"></div>
+    <div class="gf-drawer">
+        <div class="gf-drawer-header">
+            <h2>@selectedCustomer.Name</h2>
+            <button class="gf-drawer-close" @onclick="CloseDrawer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="gf-drawer-body">
+            <div class="gf-customer-detail-header">
+                <div class="gf-customer-avatar gf-avatar-lg">
+                    @selectedCustomer.Name.Split(' ').First().Substring(0, 1)@selectedCustomer.Name.Split(' ').Last().Substring(0, 1)
+                </div>
+                <div>
+                    <h3>@selectedCustomer.Name</h3>
+                    <p>@selectedCustomer.Phone</p>
+                    <p>@selectedCustomer.Email</p>
+                </div>
+            </div>
+
+            <div class="gf-drawer-section">
+                <h3>Garagem</h3>
+                @foreach (var vehicle in selectedCustomer.Vehicles)
+                {
+                    <div class="gf-garage-vehicle" @onclick="() => NavigateToVehicle(vehicle.Id)">
+                        <div class="gf-garage-vehicle-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 17h14M5 17a2 2 0 01-2-2V9a2 2 0 012-2h1l2-3h8l2 3h1a2 2 0 012 2v6a2 2 0 01-2 2M5 17l-1 4h1m14-4l1 4h-1"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>
+                        </div>
+                        <div class="gf-garage-vehicle-info">
+                            <span class="gf-garage-vehicle-name">@vehicle.Brand @vehicle.Model @vehicle.Version</span>
+                            <span class="gf-garage-vehicle-details">@vehicle.Year · @vehicle.Color · </span>
+                            <div class="gf-plate gf-plate-xs">
+                                <span class="gf-plate-country">BRASIL</span>
+                                <span class="gf-plate-code">@vehicle.LicensePlate</span>
+                            </div>
+                            <span class="gf-garage-vehicle-km">@vehicle.Mileage.ToString("N0") km</span>
+                        </div>
+                        <svg class="gf-garage-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private string searchQuery = "";
+    private Customer? selectedCustomer;
+
+    private List<Customer> GetFilteredCustomers()
+    {
+        var customers = Workshop.GetCustomers();
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            customers = customers.Where(c =>
+                c.Name.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ||
+                c.Phone.Contains(searchQuery) ||
+                c.Email.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)
+            ).ToList();
+        }
+        return customers.OrderByDescending(c => c.LastVisit).ToList();
+    }
+
+    private void SelectCustomer(Customer customer)
+    {
+        selectedCustomer = customer;
+    }
+
+    private void CloseDrawer()
+    {
+        selectedCustomer = null;
+    }
+
+    private void NavigateToVehicle(int vehicleId)
+    {
+        Navigation.NavigateTo($"vehicle/{vehicleId}");
+    }
+}

@@ -1,0 +1,53 @@
+@page "/schedule"
+@rendermode InteractiveServer
+@inject WorkshopService Workshop
+
+<PageTitle>GarageFlow — Agenda</PageTitle>
+
+<div class="gf-page-header">
+    <div>
+        <h1 class="gf-page-title">Agenda</h1>
+        <p class="gf-page-subtitle">Capacidade operacional da oficina</p>
+    </div>
+</div>
+
+<div class="gf-schedule-day">
+    <h3>SEGUNDA — @DateTime.Today.ToString("dd MMM")</h3>
+    <div class="gf-schedule-timeline">
+        @for (int hour = 8; hour <= 17; hour++)
+        {
+            var appointments = Workshop.GetAppointments().Where(a => a.ScheduledDate.Date == DateTime.Today && a.ScheduledTime.Hours == hour).ToList();
+            <div class="gf-schedule-hour">
+                <div class="gf-schedule-time">@hour.ToString("D2"):00</div>
+                <div class="gf-schedule-capacity">
+                    <div class="gf-capacity-bar">
+                        <div class="gf-capacity-fill" style="width: @GetCapacityWidth(hour)%"></div>
+                    </div>
+                </div>
+                <div class="gf-schedule-appointments">
+                    @foreach (var appt in appointments)
+                    {
+                        <div class="gf-schedule-appointment">
+                            <div class="gf-appt-time">@appt.ScheduledTime.ToString("HH:mm")</div>
+                            <div class="gf-appt-info">
+                                <span class="gf-appt-vehicle">@appt.Vehicle?.Brand @appt.Vehicle?.Model</span>
+                                <span class="gf-appt-service">@appt.ServiceName</span>
+                            </div>
+                            <div class="gf-appt-box">
+                                <span class="gf-appt-box-badge">@(appt.AssignedBox?.Name ?? "—")</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private int GetCapacityWidth(int hour)
+    {
+        var appointments = Workshop.GetAppointments().Where(a => a.ScheduledDate.Date == DateTime.Today && a.ScheduledTime.Hours == hour).ToList();
+        return Math.Min(appointments.Count * 25, 100);
+    }
+}

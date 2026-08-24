@@ -1,0 +1,398 @@
+@page "/new-entry"
+@rendermode InteractiveServer
+@inject WorkshopService Workshop
+@inject NavigationManager Navigation
+
+<PageTitle>GarageFlow — Nova Entrada</PageTitle>
+
+<div class="gf-page-header">
+    <div>
+        <h1 class="gf-page-title">Nova Entrada de Veículo</h1>
+        <p class="gf-page-subtitle">Registrar entrada de veículo na oficina</p>
+    </div>
+</div>
+
+<div class="gf-wizard">
+    <div class="gf-wizard-steps">
+        @for (int i = 1; i <= 5; i++)
+        {
+            <div class="gf-wizard-step @(i < currentStep ? "completed" : i == currentStep ? "active" : "")">
+                <div class="gf-step-number">
+                    @if (i < currentStep)
+                    {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>
+                    }
+                    else
+                    {
+                        @i
+                    }
+                </div>
+                <span class="gf-step-text">@GetStepName(i)</span>
+            </div>
+        }
+    </div>
+
+    <div class="gf-wizard-content">
+        @if (currentStep == 1)
+        {
+            <div class="gf-wizard-form">
+                <h3>Dados do Cliente</h3>
+                <div class="gf-form-group">
+                    <label>Nome</label>
+                    <input type="text" @bind="customerName" placeholder="Nome completo" />
+                </div>
+                <div class="gf-form-row">
+                    <div class="gf-form-group">
+                        <label>Telefone</label>
+                        <input type="text" @bind="customerPhone" placeholder="(00) 00000-0000" />
+                    </div>
+                    <div class="gf-form-group">
+                        <label>CPF</label>
+                        <input type="text" @bind="customerCpf" placeholder="000.000.000-00" />
+                    </div>
+                </div>
+                <div class="gf-form-group">
+                    <label>E-mail</label>
+                    <input type="text" @bind="customerEmail" placeholder="email@exemplo.com" />
+                </div>
+            </div>
+        }
+        else if (currentStep == 2)
+        {
+            <div class="gf-wizard-form">
+                <h3>Dados do Veículo</h3>
+                <div class="gf-form-row">
+                    <div class="gf-form-group">
+                        <label>Marca</label>
+                        <input type="text" @bind="vehicleBrand" placeholder="Ex: Toyota" />
+                    </div>
+                    <div class="gf-form-group">
+                        <label>Modelo</label>
+                        <input type="text" @bind="vehicleModel" placeholder="Ex: Corolla" />
+                    </div>
+                </div>
+                <div class="gf-form-row">
+                    <div class="gf-form-group">
+                        <label>Versão</label>
+                        <input type="text" @bind="vehicleVersion" placeholder="Ex: XEi" />
+                    </div>
+                    <div class="gf-form-group">
+                        <label>Ano</label>
+                        <input type="number" @bind="vehicleYear" placeholder="2023" />
+                    </div>
+                </div>
+                <div class="gf-form-row">
+                    <div class="gf-form-group">
+                        <label>Cor</label>
+                        <input type="text" @bind="vehicleColor" placeholder="Ex: Prata" />
+                    </div>
+                    <div class="gf-form-group">
+                        <label>Placa</label>
+                        <input type="text" @bind="vehiclePlate" placeholder="ABC-1D23" />
+                    </div>
+                </div>
+                <div class="gf-form-group">
+                    <label>Quilometragem</label>
+                    <input type="number" @bind="vehicleMileage" placeholder="58000" />
+                </div>
+            </div>
+        }
+        else if (currentStep == 3)
+        {
+            <div class="gf-wizard-form">
+                <h3>Inspeção de Entrada</h3>
+                <div class="gf-inspection-visual">
+                    <div class="gf-car-diagram">
+                        <div class="gf-car-top">
+                            <div class="gf-car-region @(selectedRegions.Contains("dianteira") ? "gf-region-marked" : "")" @onclick="() => ToggleRegionDianteira()">
+                                <span>Dianteira</span>
+                            </div>
+                        </div>
+                        <div class="gf-car-sides">
+                            <div class="gf-car-region gf-car-left @(selectedRegions.Contains("lateral-esquerda") ? "gf-region-marked" : "")" @onclick="() => ToggleRegionLateralEsquerda()">
+                                <span>L.Esq</span>
+                            </div>
+                            <div class="gf-car-center">
+                                <svg viewBox="0 0 140 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Car body -->
+                                    <path d="M20 55 L25 40 L40 28 L65 22 L100 20 L120 25 L130 35 L135 50 L135 55" stroke="#FF6B1A" stroke-width="1.5" fill="none" opacity="0.6"/>
+                                    <!-- Windows -->
+                                    <path d="M42 30 L65 22 L98 21 L115 28 L115 40 L42 40 Z" stroke="#FF6B1A" stroke-width="0.8" fill="#FF6B1A" fill-opacity="0.1"/>
+                                    <!-- Wheels -->
+                                    <circle cx="40" cy="58" r="10" stroke="#FF6B1A" stroke-width="1.5" fill="none" opacity="0.6"/>
+                                    <circle cx="40" cy="58" r="5" stroke="#FF6B1A" stroke-width="0.8" fill="none" opacity="0.4"/>
+                                    <circle cx="115" cy="58" r="10" stroke="#FF6B1A" stroke-width="1.5" fill="none" opacity="0.6"/>
+                                    <circle cx="115" cy="58" r="5" stroke="#FF6B1A" stroke-width="0.8" fill="none" opacity="0.4"/>
+                                    <!-- Ground line -->
+                                    <line x1="15" y1="68" x2="140" y2="68" stroke="#FF6B1A" stroke-width="0.5" opacity="0.3"/>
+                                </svg>
+                            </div>
+                            <div class="gf-car-region gf-car-right @(selectedRegions.Contains("lateral-direita") ? "gf-region-marked" : "")" @onclick="() => ToggleRegionLateralDireita()">
+                                <span>L.Dir</span>
+                            </div>
+                        </div>
+                        <div class="gf-car-bottom">
+                            <div class="gf-car-region @(selectedRegions.Contains("traseira") ? "gf-region-marked" : "")" @onclick="() => ToggleRegionTraseira()">
+                                <span>Traseira</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>Checklist</h4>
+                <div class="gf-checklist">
+                    @foreach (var item in checklistItems)
+                    {
+                        <div class="gf-checklist-item">
+                            <button class="gf-check-btn @(item.IsOk ? "gf-check-ok" : "gf-check-warn")" @onclick="() => item.IsOk = !item.IsOk">
+                                @if (item.IsOk)
+                                {
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>
+                                }
+                                else
+                                {
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                                }
+                            </button>
+                            <span class="gf-check-label">@item.Name</span>
+                            <span class="gf-check-status @(item.IsOk ? "gf-status-ok" : "gf-status-warn")">@(item.IsOk ? "OK" : "Atenção")</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="gf-fuel-display">
+                    <span>Combustível:</span>
+                    <div class="gf-fuel-gauge">
+                        @for (int i = 0; i < 5; i++)
+                        {
+                            <span class="gf-fuel-dot @(i < fuelLevel ? "gf-fuel-active" : "")" @onclick="() => fuelLevel = i + 1"></span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        else if (currentStep == 4)
+        {
+            <div class="gf-wizard-form">
+                <h3>Serviços Solicitados</h3>
+                <div class="gf-available-services">
+                    @foreach (var service in availableServices)
+                    {
+                        <div class="gf-service-option @(selectedServices.Contains(service.Name) ? "gf-service-selected" : "")" @onclick="() => ToggleService(service.Name)">
+                            <div class="gf-service-option-check">
+                                @if (selectedServices.Contains(service.Name))
+                                {
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>
+                                }
+                            </div>
+                            <div class="gf-service-option-info">
+                                <span class="gf-service-option-name">@service.Name</span>
+                                <span class="gf-service-option-duration">@service.Duration min</span>
+                            </div>
+                            <span class="gf-service-option-price">R$ @service.Price.ToString("N2")</span>
+                        </div>
+                    }
+                </div>
+                @if (selectedServices.Any())
+                {
+                    <div class="gf-services-summary">
+                        <span>Total: <strong>R$ @GetSelectedTotal().ToString("N2")</strong></span>
+                    </div>
+                }
+            </div>
+        }
+        else if (currentStep == 5)
+        {
+            <div class="gf-wizard-form">
+                <h3>Confirmar Entrada</h3>
+                <div class="gf-confirm-summary">
+                    <div class="gf-confirm-section">
+                        <h4>Cliente</h4>
+                        <p>@customerName</p>
+                        <p>@customerPhone</p>
+                    </div>
+                    <div class="gf-confirm-section">
+                        <h4>Veículo</h4>
+                        <p>@vehicleBrand @vehicleModel @vehicleVersion @vehicleYear</p>
+                        <p>
+                            <div class="gf-plate gf-plate-sm">
+                                <span class="gf-plate-country">BRASIL</span>
+                                <span class="gf-plate-code">@vehiclePlate</span>
+                            </div>
+                            · @vehicleColor · @vehicleMileage km
+                        </p>
+                    </div>
+                    <div class="gf-confirm-section">
+                        <h4>Serviços (@selectedServices.Count)</h4>
+                        @foreach (var serviceName in selectedServices)
+                        {
+                            <p>@serviceName</p>
+                        }
+                        <p class="gf-confirm-total">Total: R$ @GetSelectedTotal().ToString("N2")</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="gf-wizard-actions">
+        @if (currentStep > 1)
+        {
+            <button class="gf-btn gf-btn-outline" @onclick="PreviousStep">Voltar</button>
+        }
+        @if (currentStep < 5)
+        {
+            <button class="gf-btn gf-btn-primary" @onclick="NextStep">Próximo</button>
+        }
+        else
+        {
+            <button class="gf-btn gf-btn-success" @onclick="SubmitEntry">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>
+                Confirmar Entrada
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    private int currentStep = 1;
+    private string customerName = "Carlos Henrique";
+    private string customerPhone = "(31) 99999-1234";
+    private string customerCpf = "123.456.789-00";
+    private string customerEmail = "carlos@email.com";
+    private string vehicleBrand = "Toyota";
+    private string vehicleModel = "Corolla";
+    private string vehicleVersion = "XEi";
+    private int vehicleYear = 2023;
+    private string vehicleColor = "Prata";
+    private string vehiclePlate = "ABC-9E45";
+    private int vehicleMileage = 45000;
+    private int fuelLevel = 3;
+    private List<string> selectedRegions = new();
+    private List<string> selectedServices = new();
+
+    private List<CheckItem> checklistItems = new()
+    {
+        new("Faróis", true),
+        new("Pneus", true),
+        new("Vidros", true),
+        new("Lataria", false),
+        new("Interior", true),
+        new("Freios", true),
+        new("Suspensão", true),
+        new("Elétrica", true)
+    };
+
+    private List<CatalogItem> availableServices = new()
+    {
+        new("Troca de óleo", 30, 180),
+        new("Alinhamento", 45, 120),
+        new("Balanceamento", 40, 90),
+        new("Revisão preventiva", 90, 350),
+        new("Diagnóstico eletrônico", 60, 180),
+        new("Troca de pastilhas", 60, 140),
+        new("Suspensão", 120, 300)
+    };
+
+    private void ToggleRegion(string region)
+    {
+        if (selectedRegions.Contains(region))
+            selectedRegions.Remove(region);
+        else
+            selectedRegions.Add(region);
+    }
+
+    private void ToggleRegionDianteira() => ToggleRegion("dianteira");
+    private void ToggleRegionLateralEsquerda() => ToggleRegion("lateral-esquerda");
+    private void ToggleRegionLateralDireita() => ToggleRegion("lateral-direita");
+    private void ToggleRegionTraseira() => ToggleRegion("traseira");
+
+    private void ToggleService(string serviceName)
+    {
+        if (selectedServices.Contains(serviceName))
+            selectedServices.Remove(serviceName);
+        else
+            selectedServices.Add(serviceName);
+    }
+
+    private decimal GetSelectedTotal()
+    {
+        return availableServices.Where(s => selectedServices.Contains(s.Name)).Sum(s => s.Price);
+    }
+
+    private string GetStepName(int step) => step switch
+    {
+        1 => "CLIENTE",
+        2 => "VEÍCULO",
+        3 => "INSPEÇÃO",
+        4 => "SERVIÇOS",
+        5 => "CONFIRMAR",
+        _ => ""
+    };
+
+    private void NextStep()
+    {
+        if (currentStep < 5) currentStep++;
+    }
+
+    private void PreviousStep()
+    {
+        if (currentStep > 1) currentStep--;
+    }
+
+    private void SubmitEntry()
+    {
+        var customer = new Customer
+        {
+            Name = customerName,
+            Phone = customerPhone,
+            Cpf = customerCpf,
+            Email = customerEmail,
+            LastVisit = DateTime.Now,
+            TotalSpent = 0
+        };
+
+        var vehicle = new Vehicle
+        {
+            Brand = vehicleBrand,
+            Model = vehicleModel,
+            Version = vehicleVersion,
+            Year = vehicleYear,
+            Color = vehicleColor,
+            LicensePlate = vehiclePlate,
+            Mileage = vehicleMileage,
+            Fuel = (FuelLevel)(fuelLevel - 1),
+            CustomerId = 1,
+            Status = VehicleStatus.NoPatio
+        };
+
+        var damages = selectedRegions.Select(r => new InspectionDamage
+        {
+            Region = r,
+            Severity = DamageSeverity.Leve,
+            Description = $"Região {r} marcada na inspeção"
+        }).ToList();
+
+        var services = selectedServices.Select(name =>
+        {
+            var svc = availableServices.First(s => s.Name == name);
+            return new ServiceItem
+            {
+                Name = svc.Name,
+                Price = svc.Price,
+                EstimatedMinutes = svc.Duration,
+                Status = ServiceItemStatus.Pendente
+            };
+        }).ToList();
+
+        Workshop.CreateNewEntry(vehicle, customer, damages, services);
+        Navigation.NavigateTo("");
+    }
+
+    private record CheckItem(string Name, bool IsOk)
+    {
+        public bool IsOk { get; set; } = IsOk;
+    }
+
+    private record CatalogItem(string Name, int Duration, decimal Price);
+}

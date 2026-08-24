@@ -1,0 +1,89 @@
+@page "/vehicles"
+@rendermode InteractiveServer
+@inject WorkshopService Workshop
+@inject NavigationManager Navigation
+
+<PageTitle>GarageFlow — Veículos</PageTitle>
+
+<div class="gf-page-header">
+    <div>
+        <h1 class="gf-page-title">Garage Directory</h1>
+        <p class="gf-page-subtitle">Todos os veículos cadastrados</p>
+    </div>
+</div>
+
+<div class="gf-search-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" placeholder="Buscar por placa, marca ou modelo..." @bind="searchQuery" @bind:event="oninput" />
+</div>
+
+<div class="gf-vehicles-directory">
+    @foreach (var vehicle in GetFilteredVehicles())
+    {
+        <div class="gf-vehicle-directory-card" @onclick="() => NavigateToVehicle(vehicle.Id)">
+            <div class="gf-vehicle-dir-illustration">
+                <VehicleVisual Size="Medium" Loading="eager" />
+            </div>
+            <div class="gf-vehicle-dir-info">
+                <div class="gf-vehicle-dir-header">
+                    <span class="gf-vehicle-dir-brand">@vehicle.Brand</span>
+                    <span class="gf-vehicle-dir-status gf-vs-@vehicle.Status.ToString().ToLower()">@GetVehicleStatusName(vehicle.Status)</span>
+                </div>
+                <h3 class="gf-vehicle-dir-model">@vehicle.Model</h3>
+                <p class="gf-vehicle-dir-version">@vehicle.Version</p>
+                <div class="gf-vehicle-dir-plate">
+                    <div class="gf-plate">
+                        <span class="gf-plate-country">BRASIL</span>
+                        <span class="gf-plate-code">@vehicle.LicensePlate</span>
+                    </div>
+                </div>
+                <div class="gf-vehicle-dir-specs">
+                    <div class="gf-dir-spec">
+                        <span class="gf-dir-spec-label">Cor</span>
+                        <span class="gf-dir-spec-value">@vehicle.Color</span>
+                    </div>
+                    <div class="gf-dir-spec">
+                        <span class="gf-dir-spec-label">Ano</span>
+                        <span class="gf-dir-spec-value">@vehicle.Year</span>
+                    </div>
+                    <div class="gf-dir-spec">
+                        <span class="gf-dir-spec-label">km</span>
+                        <span class="gf-dir-spec-value">@vehicle.Mileage.ToString("N0")</span>
+                    </div>
+                </div>
+                <div class="gf-vehicle-dir-owner">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span>@vehicle.Customer?.Name</span>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string searchQuery = "";
+
+    private List<Vehicle> GetFilteredVehicles()
+    {
+        var vehicles = Workshop.GetVehicles();
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            vehicles = Workshop.SearchVehicles(searchQuery);
+        }
+        return vehicles;
+    }
+
+    private void NavigateToVehicle(int vehicleId)
+    {
+        Navigation.NavigateTo($"vehicle/{vehicleId}");
+    }
+
+    private string GetVehicleStatusName(VehicleStatus status) => status switch
+    {
+        VehicleStatus.NoPatio => "No Pátio",
+        VehicleStatus.EmServico => "Em Serviço",
+        VehicleStatus.AguardandoPeca => "Aguardando Peça",
+        VehicleStatus.Pronto => "Pronto",
+        _ => ""
+    };
+}

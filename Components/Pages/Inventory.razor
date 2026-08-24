@@ -1,0 +1,62 @@
+@page "/inventory"
+@rendermode InteractiveServer
+@inject WorkshopService Workshop
+
+<PageTitle>GarageFlow — Estoque</PageTitle>
+
+<div class="gf-page-header">
+    <div>
+        <h1 class="gf-page-title">Estoque</h1>
+        <p class="gf-page-subtitle">Peças e materiais da oficina</p>
+    </div>
+</div>
+
+<div class="gf-inventory-alerts">
+    <div class="gf-alert gf-alert-warning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>@Workshop.GetInventory().Count(i => i.IsLowStock) itens com estoque baixo</span>
+    </div>
+</div>
+
+<div class="gf-inventory-table-wrapper">
+    <table class="gf-table">
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th>Código</th>
+                <th>Marca</th>
+                <th>Estoque</th>
+                <th>Reservado</th>
+                <th>Disponível</th>
+                <th>Custo</th>
+                <th>Venda</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Workshop.GetInventory())
+            {
+                <tr class="@(item.IsLowStock ? "gf-row-warning" : "")">
+                    <td class="gf-td-name">@item.Name</td>
+                    <td class="gf-td-code">@item.Code</td>
+                    <td>@item.Brand</td>
+                    <td>@item.StockQuantity</td>
+                    <td>@item.ReservedQuantity</td>
+                    <td class="gf-td-available">@item.AvailableQuantity</td>
+                    <td>R$ @item.CostPrice.ToString("N2")</td>
+                    <td>R$ @item.SellPrice.ToString("N2")</td>
+                    <td>
+                        @if (item.IsLowStock)
+                        {
+                            <span class="gf-badge gf-badge-danger">Estoque Baixo</span>
+                        }
+                        else
+                        {
+                            <span class="gf-badge gf-badge-success">Normal</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
